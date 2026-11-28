@@ -1,0 +1,51 @@
+name: Gửi thư nuôi dưỡng hằng ngày
+
+on:
+  schedule:
+    - cron: "47 1 * * *"   # 08:47 giờ Việt Nam (GitHub thường trễ 5–20 phút)
+  workflow_dispatch:
+    inputs:
+      che_do:
+        description: "thu = chạy khan · gui-thu = gửi 3 thư thử vào hộp thư gửi · that = gửi thật"
+        type: choice
+        default: thu
+        options: [thu, gui-thu, that]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gui-thu-nuoi-duong
+  cancel-in-progress: false
+
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Chạy máy gửi
+        env:
+          CHE_DO: ${{ github.event_name == 'schedule' && 'that' || inputs.che_do }}
+          BAT_GUI_THAT: ${{ vars.BAT_GUI_THAT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          LARK_APP_ID: ${{ secrets.LARK_APP_ID }}
+          LARK_APP_SECRET: ${{ secrets.LARK_APP_SECRET }}
+          TRACKING_URL: ${{ secrets.TRACKING_URL }}
+        run: python gui_thu.py --che-do "$CHE_DO"
+
+      # Ghi nhịp (chỉ số đếm, không có thông tin khách) để GitHub không tắt lịch chạy
+      # sau 60 ngày repo không có hoạt động.
+      - name: Ghi nhịp
+        if: always()
+        run: |
+          git config user.name "may-gui-thu"
+          git config user.email "may-gui-thu@users.noreply.github.com"
+          git add nhip/ || true
+          git diff --cached --quiet || (git commit -m "nhịp $(date -u +%F)" && git push)
