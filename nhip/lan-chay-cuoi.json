@@ -1,13 +1,13 @@
 {
-  "ngay": "2026-12-18",
+  "ngay": "2026-12-21",
   "che_do": "that",
   "tong_dong": 1020,
-  "can_gui": 476,
-  "da_gui": 476,
+  "can_gui": 475,
+  "da_gui": 475,
   "loi": 0,
   "chua_gui_do_tran_ngay": 0,
   "bo_qua": {
-    "Bỏ qua: hộp thư đầy liên tục": 55,
+    "Bỏ qua: hộp thư đầy liên tục": 56,
     "Bỏ qua: địa chỉ lỗi vĩnh viễn": 31,
     "Bỏ qua: không có email": 12,
     "đã xong 365 ngày": 404,
